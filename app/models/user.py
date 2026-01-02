@@ -59,7 +59,7 @@ class User(Base):
 
     # Relationships (connections to other tables)
     # We'll add these as we create other models
-    # posts = relationship("Post", back_populates="author")
+    posts = relationship("Post", back_populates="author")
     # comments = relationship("Comment", back_populates="author")
     # likes = relationship("Like", back_populates="user")
 
