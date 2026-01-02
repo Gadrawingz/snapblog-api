@@ -14,7 +14,7 @@ from contextlib import asynccontextmanager
 
 from app.config import settings
 from app.database import init_db, close_db
-from app.api import auth
+from app.api import auth, users
 
 
 @asynccontextmanager
@@ -69,7 +69,10 @@ app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 
 
 # Register routers (API endpoints)
+# Route for authentication operations
 app.include_router(auth.router, prefix="/api")
+# Route for user-related operations
+app.include_router(users.router, prefix="/api")
 
 
 # Root endpoint (health check)
