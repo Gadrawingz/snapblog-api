@@ -9,6 +9,7 @@ THEORY:
 - Filter posts (published, by author, search)
 """
 
+from sqlalchemy.orm import selectinload
 from fastapi import (
     APIRouter,
     Depends,
@@ -113,7 +114,7 @@ async def create_post(
 
     db.add(new_post)
     await db.commit()
-    await db.refresh(new_post)
+    await db.refresh(new_post, ["author"])
 
     return new_post
 
@@ -129,8 +130,7 @@ async def list_posts(
         None, description="Filter by author username"),
     search: Optional[str] = Query(
         None, description="Search in title and content"),
-    db: AsyncSession = Depends(get_db),
-    current_user: Optional[User] = Depends(get_current_user) if False else None
+    db: AsyncSession = Depends(get_db)
 ):
     """
     List blog posts with filtering
@@ -166,7 +166,7 @@ async def list_posts(
     # Build query
     query = select(Post)
 
-    # Filter published (show drafts only if author)
+    # Filter published
     if published_only:
         query = query.where(Post.is_published == True)
 
@@ -179,9 +179,9 @@ async def list_posts(
         if user:
             query = query.where(Post.author_id == user.id)
         else:
-            return []  # Author not found
+            return []
 
-    # Search in title and content
+    # Search
     if search:
         search_pattern = f"%{search}%"
         query = query.where(
@@ -191,11 +191,14 @@ async def list_posts(
             )
         )
 
-    # Order by published date (newest first)
+    # Order by published date
     query = query.order_by(Post.published_at.desc().nullsfirst())
 
     # Pagination
     query = query.offset(skip).limit(limit)
+
+    # CRITICAL: Load author relationship eagerly
+    query = query.options(selectinload(Post.author))
 
     # Execute
     result = await db.execute(query)
@@ -232,7 +235,8 @@ async def get_post(
     """
 
     result = await db.execute(
-        select(Post).where(Post.slug == slug)
+        select(Post).where(Post.slug == slug).options(
+            selectinload(Post.author))
     )
     post = result.scalar_one_or_none()
 
@@ -243,7 +247,7 @@ async def get_post(
         )
 
     # If post is draft, only author can view
-    # TODO: Check if current_user is author
+    # TODO: I gotta check if current_user is author
 
     return post
 
@@ -402,4 +406,4 @@ async def delete_post(
     await db.delete(post)
     await db.commit()
 
-    return None  # 204 No Contents
+    return None
