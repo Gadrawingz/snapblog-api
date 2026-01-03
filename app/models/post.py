@@ -70,8 +70,10 @@ class Post(Base):
 
     # Relationships
     author = relationship("User", back_populates="posts")
-    # comments = relationship("Comment", back_populates="post", cascade="all, delete-orphan")
-    # likes = relationship("Like", back_populates="post", cascade="all, delete-orphan")
+    comments = relationship(
+        "Comment", back_populates="post", cascade="all, delete-orphan")
+    likes = relationship("Like", back_populates="post",
+                         cascade="all, delete-orphan")
 
     def __repr__(self):
         return f"<Post {self.title} by {self.author_id}>"

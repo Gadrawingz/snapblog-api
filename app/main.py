@@ -14,7 +14,7 @@ from contextlib import asynccontextmanager
 
 from app.config import settings
 from app.database import init_db, close_db
-from app.api import auth, users, posts
+from app.api import auth, users, posts, comments, likes
 
 
 @asynccontextmanager
@@ -74,6 +74,8 @@ app.include_router(auth.router, prefix="/api")
 # Route for user-related operations
 app.include_router(users.router, prefix="/api")
 app.include_router(posts.router, prefix="/api")
+app.include_router(comments.router, prefix="/api")
+app.include_router(likes.router, prefix="/api")
 
 
 # Root endpoint (health check)

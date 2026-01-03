@@ -146,3 +146,8 @@ class PostPreview(BaseModel):
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+# Added this to the very end of app/schemas/post.py
+PostRead.model_rebuild()
+PostPreview.model_rebuild()

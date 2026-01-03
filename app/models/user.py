@@ -58,10 +58,10 @@ class User(Base):
                         onupdate=datetime.utcnow)
 
     # Relationships (connections to other tables)
-    # We'll add these as we create other models
-    posts = relationship("Post", back_populates="author")
-    # comments = relationship("Comment", back_populates="author")
-    # likes = relationship("Like", back_populates="user")
+    posts = relationship("Post", back_populates="author",
+                         cascade="all, delete-orphan")
+    comments = relationship("Comment", back_populates="author")
+    likes = relationship("Like", back_populates="user")
 
     def __repr__(self):
         """String representation (for debugging)"""

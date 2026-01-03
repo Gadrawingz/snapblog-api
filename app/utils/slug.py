@@ -140,4 +140,3 @@ def generate_excerpt(content: str, max_length: int = 200) -> str:
         text = text[:max_length].rsplit(' ', 1)[0] + '...'
 
     return text
-s
