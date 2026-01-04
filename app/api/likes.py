@@ -167,22 +167,20 @@ async def unlike_post(
     }
 
 
-@router.get("", status_code=status.HTTP_200_OK)
+@router.get("")
 async def get_likes_info(
     post_slug: str,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user) if False else None
+    db: AsyncSession = Depends(get_db)
 ):
     """
-    Get likes info for post
+    Get likes info for post (public endpoint)
 
     Request:
     GET /api/posts/my-first-post/likes
 
     Response:
     {
-        "likes_count": 5,
-        "liked_by_current_user": true
+        "likes_count": 5
     }
     """
 
@@ -203,18 +201,6 @@ async def get_likes_info(
         select(func.count(Like.id)).where(Like.post_id == post.id)
     )
 
-    # Check if current user liked (if authenticated)
-    liked_by_current_user = False
-    if current_user:
-        result = await db.execute(
-            select(Like).where(
-                Like.user_id == current_user.id,
-                Like.post_id == post.id
-            )
-        )
-        liked_by_current_user = result.scalar_one_or_none() is not None
-
     return {
-        "likes_count": likes_count,
-        "liked_by_current_user": liked_by_current_user
+        "likes_count": likes_count or 0
     }
