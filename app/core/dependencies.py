@@ -16,7 +16,6 @@ from app.database import get_db
 from app.models.user import User
 from app.core.security import decode_access_token
 
-
 # Security scheme for Swagger UI (shows lock icon)
 security = HTTPBearer()
 
